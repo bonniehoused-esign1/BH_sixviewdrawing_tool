@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#26332e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>商品六面圖工具 v2</title>
+<style>
+:root{--bg:#f3f5f2;--panel:#fff;--ink:#202824;--muted:#68736d;--line:#dce3dd;--accent:#315c50;--soft:#eaf1ed;--warn:#fff5df;--warnline:#ecd69e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:#26332e;color:#fff;padding:17px max(16px,calc((100vw - 1120px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}
+header strong{font-size:19px}header small{color:#c9d4ce}main{max-width:1120px;margin:20px auto;padding:0 15px 48px}
+.tabs,.actions{display:flex;gap:8px;flex-wrap:wrap}.tabs{margin-bottom:15px}
+button,.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 13px;border-radius:10px;font:inherit;cursor:pointer}
+button.primary{background:var(--accent);color:white;border-color:var(--accent)}button:disabled{opacity:.45;cursor:not-allowed}
+.tab.active{background:var(--soft);border-color:#a8bdb1;color:#21483d;font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;margin-bottom:14px;box-shadow:0 3px 14px #1d292008}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:12px;color:var(--muted)}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;background:#fff;font:inherit;min-width:0}
+.check{display:flex;align-items:center;gap:8px;margin-top:9px}.check input{width:auto}
+.notice{background:var(--warn);border:1px solid var(--warnline);border-radius:10px;padding:10px 12px;font-size:13px;margin:10px 0}
+.muted{color:var(--muted);font-size:12px}.hidden{display:none!important}
+.capture-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.9fr);gap:15px}
+video{width:100%;aspect-ratio:4/3;object-fit:contain;background:#151b18;border-radius:11px}
+.preview{position:relative}.guide{position:absolute;left:10px;right:10px;top:10px;background:#17221edb;color:white;border-radius:8px;padding:8px 10px;font-size:13px}
+.step-list{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}
+.step{padding:8px 4px;text-align:center;font-size:12px;border-radius:8px;background:#f0f2ef;border:1px solid transparent;cursor:pointer}
+.step.done{background:#e6f0ea;border-color:#8eb19e}.step.current{border-color:var(--accent);font-weight:700}
+.shot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.shot{border:1px solid var(--line);border-radius:10px;padding:8px;min-width:0}
+.shot img{width:100%;aspect-ratio:1.25;object-fit:contain;background:#f6f7f5;border-radius:6px}
+.shot .shot-title{font-size:13px;font-weight:700;margin:5px 0 2px}.shot small{color:var(--muted);display:block}
+.shot .mini-actions{display:flex;gap:5px;margin-top:6px}.shot .mini-actions button{font-size:12px;padding:5px 7px}
+.saved-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.saved-item:last-child{border:0}
+.saved-item .actions{margin:0}.saved-item button{padding:7px 9px;font-size:13px}
+.status{font-size:12px;color:var(--muted)}.status strong{color:var(--accent)}
+#sheet{width:100%;height:auto;border:1px solid var(--line);background:#fff}.preview-wrap{overflow:auto;background:#eef0ed;padding:8px;border-radius:10px}
+footer{max-width:1120px;margin:0 auto;padding:0 15px 28px;color:var(--muted);font-size:12px}
+@media(max-width:720px){main{margin:13px auto}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.capture-layout{grid-template-columns:1fr}.shot-grid{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start;flex-direction:column;gap:2px}}
+@media(max-width:390px){.grid{grid-template-columns:1fr}.shot-grid{grid-template-columns:repeat(2,1fr)}}
+@media print{body{background:#fff}header,main,footer{display:none!important}#printStage{display:block!important}@page{size:A4 landscape;margin:0}}
+</style>
+</head>
+<body>
+<header><strong>商品六面圖工具</strong><small>拍照暫存・後補資料・A4 橫式輸出｜PWA 版</small></header>
+<main>
+<div class="notice" id="installHelp">📲 <b>安裝到手機：</b>iPhone 請用 Safari 開啟本工具，點「分享」→「加入主畫面」；Android 可從瀏覽器選單選「安裝應用程式／加入主畫面」。安裝後可從主畫面直接開啟。</div>
+<div class="tabs">
+<button class="tab active" data-tab="edit">商品建檔／拍攝</button>
+<button class="tab" data-tab="preview">六面圖預覽</button>
+<button class="tab" data-tab="saved">待處理／已儲存</button>
+</div>
+<section id="edit">
+<div class="panel">
+<h2>01｜先建立拍攝紀錄（產品資訊可稍後補）</h2>
+<div class="grid">
+<div class="field"><label>建檔類型</label><select id="mode"><option value="boxed">含外盒六面圖</option><option value="bare">無外盒商品六面圖</option><option value="contents">產品內容物（2 張）</option></select></div>
+<div class="field"><label>SKU／商品編號（可留白）</label><input id="sku" placeholder="可稍後補填"></div>
+<div class="field"><label>商品名稱（可留白）</label><input id="productName" placeholder="可稍後補填"></div>
+</div>
+<div id="dimensionFields" class="grid" style="margin-top:11px">
+<div class="field"><label id="widthLabel">含外盒寬 W（cm）</label><input id="width" type="number" min="0" step=".01" placeholder="可稍後補填"></div>
+<div class="field"><label>高 H（cm）</label><input id="height" type="number" min="0" step=".01" placeholder="可稍後補填"></div>
+<div class="field"><label id="depthLabel">含外盒深 D（cm）</label><input id="depth" type="number" min="0" step=".01" placeholder="可稍後補填"></div>
+<div class="field"><label>重量（g）</label><input id="weight" type="number" min="0" step="1" placeholder="可稍後補填"></div>
+<div class="field" id="sealField"><label>封膜</label><select id="seal"><option value="">未填</option><option value="是">有封膜</option><option value="否">無封膜</option></select></div>
+</div>
+<div id="contentsFields" class="hidden" style="margin-top:11px"><div class="field"><label>內容物說明</label><textarea id="contentsText" rows="2" placeholder="例如：主商品、說明書、配件 x 2（可稍後補填）"></textarea></div></div>
+<div class="check"><input id="whiteBg" type="checkbox"><label for="whiteBg">預覽／匯出使用白色版面底色（不修改原始照片）</label></div>
+<div class="notice">可以先拍照、不填 SKU 或尺寸。每次拍攝／選圖後會自動暫存到目前裝置；請留意頁面上方的儲存狀態。雲端同步尚未接上，換電腦前請先匯出備份檔。</div>
+<div class="status" id="saveStatus">尚未建立拍攝紀錄</div>
+<div class="actions" style="margin-top:10px"><button id="newProject">＋ 新建一筆紀錄</button><button id="saveNow">立即儲存</button></div>
+</div>
+
+<div class="panel" id="sixCapture">
+<h2>02｜六面拍攝</h2>
+<div class="notice">固定版面順序：第一列「上、左、前」；第二列「下、右、後」。拍攝時鏡頭正對單一面，避免斜拍或露出相鄰面。照片不會被拉伸；尺寸填寫後才可依 W／H／D 設定共同比例。</div>
+<div class="capture-layout">
+<div>
+<div class="preview"><video id="video" playsinline autoplay muted></video><div class="guide" id="guide">目前拍攝：上</div></div>
+<div class="actions" style="margin-top:9px"><button class="primary" id="startCamera">開啟相機</button><button id="capture" disabled>拍攝目前角度</button><button id="stopCamera">關閉相機</button></div>
+<div class="actions" style="margin-top:8px"><button id="prevStep">上一面</button><button id="nextStep">下一面</button><label class="btn">選擇目前角度照片<input id="fileInput" type="file" accept="image/*" capture="environment" hidden></label></div>
+</div>
+<div>
+<h3 id="currentFace">目前：上</h3><div class="step-list" id="stepList"></div>
+<p class="muted">可點選任一角度切換、單張重拍或刪除。拍完一面會自動切換下一面。</p>
+<div class="shot-grid" id="shotGrid"></div>
+</div>
+</div>
+</div>
+
+<div class="panel hidden" id="contentsCapture">
+<h2>02｜內容物拍攝</h2><p class="muted">第一張：完整內容物正面；第二張：內容物斜側面。</p>
+<div class="shot-grid" id="contentsGrid"></div>
+<div class="actions"><label class="btn">加入完整內容物正面<input id="content1" type="file" accept="image/*" capture="environment" hidden></label><label class="btn">加入內容物斜側面<input id="content2" type="file" accept="image/*" capture="environment" hidden></label></div>
+</div>
+<div class="actions"><button class="primary" id="makePreview">檢查／產生六面圖預覽</button><button id="exportBackup">匯出本機備份（JSON）</button><label class="btn">匯入備份<input id="importBackup" type="file" accept="application/json,.json" hidden></label></div>
+</section>
+
+<section id="preview" class="hidden">
+<div class="panel"><h2>03｜A4 橫式版面預覽</h2><p class="muted">PNG 輸出尺寸 3508 × 2480 px。PDF 使用瀏覽器列印功能，選擇「另存為 PDF」、A4、橫向、邊界無。</p>
+<div class="preview-wrap"><canvas id="sheet" width="1400" height="990"></canvas></div>
+<div class="actions"><button class="primary" id="exportPng">匯出 PNG（3508 × 2480）</button><button id="exportPdf">列印／另存 PDF</button><button id="backEdit">返回編輯</button></div></div>
+</section>
+
+<section id="saved" class="hidden"><div class="panel"><h2>待處理／已儲存商品</h2><p class="muted">資料保存在目前瀏覽器的本機資料庫。請定期匯出 JSON 備份；JSON 備份可在另一台裝置匯入，但不會自動同步。</p><div id="savedList"></div></div></section>
+</main>
+<div id="printStage" class="hidden"></div>
+<footer>PWA 版｜可安裝至手機主畫面；AI 去背、Google 雲端同步及多人共用尚未整合；目前不會將公司資料上傳到任何雲端。</footer>
+<script>
+const $=id=>document.getElementById(id);
+const faces=[
+{key:"top",label:"上",w:"W",h:"D",guide:"鏡頭正對商品上表面；只拍上面，不露出側面。"},
+{key:"left",label:"左",w:"D",h:"H",guide:"鏡頭正對商品左側面；只拍左側，不露出前後面。"},
+{key:"front",label:"前",w:"W",h:"H",guide:"鏡頭正對商品正面；只拍正面，不露出頂面或側面。"},
+{key:"bottom",label:"下",w:"W",h:"D",guide:"鏡頭正對商品底面；只拍底面，不露出側面。"},
+{key:"right",label:"右",w:"D",h:"H",guide:"鏡頭正對商品右側面；只拍右側，不露出前後面。"},
+{key:"back",label:"後",w:"W",h:"H",guide:"鏡頭正對商品背面；只拍背面，不露出頂面或側面。"}];
+const contentLabels=["完整內容物正面","內容物斜側面"];
+let current=0,stream=null,shots={},contentShots=[null,null],db=null,activeProject=null,saveTimer=null;
+const dbReq=indexedDB.open("product-six-view-db-v2",1);
+dbReq.onupgradeneeded=()=>dbReq.result.createObjectStore("projects",{keyPath:"id"});
+dbReq.onsuccess=()=>{db=dbReq.result;renderSaved();setStatus(activeProject?"已載入紀錄":"尚未建立拍攝紀錄")};
+dbReq.onerror=()=>alert("本機資料庫無法開啟，請改用 Safari／Chrome，並允許網站儲存資料。");
+function showTab(name){["edit","preview","saved"].forEach(x=>$(x).classList.toggle("hidden",x!==name));document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));if(name==="saved")renderSaved()}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function setStatus(s){$("saveStatus").innerHTML=s}
+function modeChanged(){let contents=$("mode").value==="contents";$("dimensionFields").classList.toggle("hidden",contents);$("sixCapture").classList.toggle("hidden",contents);$("contentsCapture").classList.toggle("hidden",!contents);$("contentsFields").classList.toggle("hidden",!contents);$("widthLabel").textContent=$("mode").value==="boxed"?"含外盒寬 W（cm）":"商品本體寬 W（cm）";$("depthLabel").textContent=$("mode").value==="boxed"?"含外盒深 D（cm）":"商品本體深 D（cm）"}
+$("mode").onchange=()=>{modeChanged();scheduleSave()};
+function renderSteps(){$("stepList").innerHTML=faces.map((f,i)=>`<div class="step ${i===current?"current":""} ${shots[f.key]?"done":""}" data-step="${i}">${i+1}. ${f.label}${shots[f.key]?" ✓":""}</div>`).join("");$("stepList").querySelectorAll(".step").forEach(el=>el.onclick=()=>setStep(+el.dataset.step));$("guide").textContent=faces[current].guide;$("currentFace").textContent="目前："+faces[current].label;$("shotGrid").innerHTML=faces.map(f=>`<div class="shot"><img src="${shots[f.key]||""}" alt="${f.label}" style="${shots[f.key]?"":"visibility:hidden"}"><div class="shot-title">${f.label}</div><small>${shots[f.key]?"已完成":"尚未拍攝"}</small><div class="mini-actions"><button data-pick="${f.key}">選圖／重拍</button>${shots[f.key]?`<button data-remove="${f.key}">刪除</button>`:""}</div></div>`).join("");$("shotGrid").querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{setStep(faces.findIndex(f=>f.key===b.dataset.pick));$("fileInput").click()});$("shotGrid").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{delete shots[b.dataset.remove];renderSteps();scheduleSave()})}
+function setStep(n){current=Math.max(0,Math.min(5,n));renderSteps()}
+$("prevStep").onclick=()=>setStep(current-1);$("nextStep").onclick=()=>setStep(current+1);
+$("startCamera").onclick=async()=>{try{if(!navigator.mediaDevices?.getUserMedia)throw new Error("no camera api");stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});$("video").srcObject=stream;$("capture").disabled=false}catch(e){alert("無法開啟相機。請使用 HTTPS 網址並允許相機權限；若是在 iPhone，請用 Safari 開啟部署後的網址，或改用「選擇照片」。")}};
+$("stopCamera").onclick=stopCamera;
+function stopCamera(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$("video").srcObject=null;$("capture").disabled=true}
+$("capture").onclick=()=>{let v=$("video");if(!v.videoWidth)return;let c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);shots[faces[current].key]=c.toDataURL("image/jpeg",.9);if(current<5)current++;renderSteps();scheduleSave()};
+$("fileInput").onchange=async e=>{let f=e.target.files[0];if(!f)return;shots[faces[current].key]=await fileData(f);if(current<5)current++;renderSteps();scheduleSave();e.target.value=""};
+function fileData(f){return new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})}
+$("content1").onchange=async e=>{if(e.target.files[0])contentShots[0]=await fileData(e.target.files[0]);renderContents();scheduleSave();e.target.value=""};
+$("content2").onchange=async e=>{if(e.target.files[0])contentShots[1]=await fileData(e.target.files[0]);renderContents();scheduleSave();e.target.value=""};
+function renderContents(){$("contentsGrid").innerHTML=contentLabels.map((l,i)=>`<div class="shot"><img src="${contentShots[i]||""}" style="${contentShots[i]?"":"visibility:hidden"}"><div class="shot-title">${l}</div><small>${contentShots[i]?"已加入":"尚未加入"}</small><div class="mini-actions">${contentShots[i]?`<button data-cdel="${i}">刪除</button>`:""}</div></div>`).join("");$("contentsGrid").querySelectorAll("[data-cdel]").forEach(b=>b.onclick=()=>{contentShots[+b.dataset.cdel]=null;renderContents();scheduleSave()})}
+function collect(){return {id:activeProject?.id||("p_"+Date.now()+"_"+Math.random().toString(36).slice(2,7)),mode:$("mode").value,sku:$("sku").value.trim(),name:$("productName").value.trim(),w:+$("width").value||0,h:+$("height").value||0,d:+$("depth").value||0,weight:$("weight").value,seal:$("seal").value,contents:$("contentsText").value,whiteBg:$("whiteBg").checked,shots:{...shots},contentShots:[...contentShots],created:activeProject?.created||new Date().toISOString(),updated:new Date().toISOString()}}
+function scheduleSave(){if(!db)return;setStatus("正在暫存…");clearTimeout(saveTimer);saveTimer=setTimeout(()=>save(true),650)}
+function save(silent=false){if(!db){if(!silent)alert("本機資料庫尚未準備好，請稍候再試。");return}let p=collect();let tx=db.transaction("projects","readwrite");tx.objectStore("projects").put(p);tx.oncomplete=()=>{activeProject=p;setStatus("已自動儲存於此裝置　·　"+new Date().toLocaleTimeString());renderSaved();if(!silent)alert("已儲存於目前裝置。")};tx.onerror=()=>{setStatus("儲存失敗，請匯出備份或減少照片大小。");if(!silent)alert("儲存失敗，可能是裝置空間不足。")}}
+$("saveNow").onclick=()=>save(false);
+$("newProject").onclick=()=>{if(!confirm("建立新紀錄？目前這筆資料已自動儲存，仍可從「待處理／已儲存」重新開啟。"))return;activeProject=null;shots={};contentShots=[null,null];current=0;["sku","productName","width","height","depth","weight","contentsText"].forEach(id=>$(id).value="");$("mode").value="boxed";$("seal").value="";$("whiteBg").checked=false;modeChanged();renderSteps();renderContents();setStatus("新紀錄尚未拍攝");scheduleSave()};
+function renderSaved(){if(!db)return;let r=db.transaction("projects").objectStore("projects").getAll();r.onsuccess=()=>{$("savedList").innerHTML=r.result.sort((a,b)=>b.updated.localeCompare(a.updated)).map(p=>{let count=p.mode==="contents"?(p.contentShots||[]).filter(Boolean).length:Object.values(p.shots||{}).filter(Boolean).length;let total=p.mode==="contents"?2:6;let info=p.mode==="contents"?(p.contents||"內容物資料待補"):`${p.w||"—"} × ${p.h||"—"} × ${p.d||"—"} cm`;return `<div class="saved-item"><div><b>${esc(p.sku||"未填 SKU")}｜${esc(p.name||"未命名商品")}</b><div class="muted">${p.mode==="contents"?"產品內容物":p.mode==="boxed"?"含外盒六面圖":"無外盒六面圖"} · 照片 ${count}/${total} · ${esc(info)}</div><div class="muted">${new Date(p.updated).toLocaleString()}</div></div><div class="actions"><button data-open="${p.id}">開啟</button><button data-del="${p.id}">刪除</button></div></div>`}).join("")||'<p class="muted">目前沒有紀錄。可以先新增拍攝，不必先填資料。</p>'; $("savedList").querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>loadProject(b.dataset.open));$("savedList").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>deleteProject(b.dataset.del))}}
+function loadProject(id){let r=db.transaction("projects").objectStore("projects").get(id);r.onsuccess=()=>{let p=r.result;if(!p)return;activeProject=p;$("mode").value=p.mode;$("sku").value=p.sku||"";$("productName").value=p.name||"";$("width").value=p.w||"";$("height").value=p.h||"";$("depth").value=p.d||"";$("weight").value=p.weight||"";$("seal").value=p.seal||"";$("contentsText").value=p.contents||"";$("whiteBg").checked=!!p.whiteBg;shots={...(p.shots||{})};contentShots=[...(p.contentShots||[null,null])];current=0;modeChanged();renderSteps();renderContents();setStatus("已載入紀錄　·　"+(p.sku||"待補 SKU"));showTab("edit")}}
+function deleteProject(id){if(!confirm("確定刪除這筆本機資料？此操作無法復原。"))return;let tx=db.transaction("projects","readwrite");tx.objectStore("projects").delete(id);tx.oncomplete=renderSaved}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+["sku","productName","width","height","depth","weight","seal","contentsText","whiteBg"].forEach(id=>$(id).addEventListener("input",scheduleSave));
+$("makePreview").onclick=async()=>{await renderSheet();showTab("preview")};$("backEdit").onclick=()=>showTab("edit");
+function imageLoad(src){return new Promise(resolve=>{if(!src){resolve(null);return}let im=new Image();im.onload=()=>resolve(im);im.onerror=()=>resolve(null);im.src=src})}
+async function renderSheet(){let p=collect(),c=$("sheet"),ctx=c.getContext("2d"),W=c.width,H=c.height;ctx.fillStyle="#fff";ctx.fillRect(0,0,W,H);ctx.fillStyle="#1d2522";ctx.font="bold 30px sans-serif";ctx.fillText(p.name||"商品六面圖（待補名稱）",50,52);ctx.font="18px sans-serif";ctx.fillStyle="#424b47";let meta=p.mode==="contents"?`SKU：${p.sku||"待補"}　內容物：${p.contents||"待補"}`:`SKU：${p.sku||"待補"}　尺寸 W×H×D：${p.w||"—"} × ${p.h||"—"} × ${p.d||"—"} cm　重量：${p.weight||"—"} g${p.mode==="boxed"?"　封膜："+(p.seal||"待補"):""}`;ctx.fillText(meta,50,88);ctx.strokeStyle="#cbd2ce";ctx.beginPath();ctx.moveTo(50,108);ctx.lineTo(W-50,108);ctx.stroke();
+if(p.mode==="contents"){let y=135,ah=H-175,aw=(W-130)/2;for(let i=0;i<2;i++){let x=50+i*(aw+30);ctx.strokeStyle="#cbd2ce";ctx.strokeRect(x,y,aw,ah);ctx.fillStyle="#29332f";ctx.font="bold 22px sans-serif";ctx.fillText(contentLabels[i],x+15,y+30);let im=await imageLoad(p.contentShots[i]);if(im)drawContain(ctx,im,x+18,y+45,aw-36,ah-60);else drawMissing(ctx,x,y,aw,ah)}}
+else{let mx=50,top=130,bottom=28,gap=13,cw=(W-mx*2-gap*2)/3,ch=(H-top-bottom-gap)/2;let dims={W:p.w||1,H:p.h||1,D:p.d||1};let scale=Math.min(cw/Math.max(dims.W,dims.D), (ch-38)/Math.max(dims.H,dims.D));for(let i=0;i<6;i++){let f=faces[i],col=i%3,row=Math.floor(i/3),x=mx+col*(cw+gap),y=top+row*(ch+gap);ctx.strokeStyle="#cbd2ce";ctx.strokeRect(x,y,cw,ch);ctx.fillStyle="#26332d";ctx.font="bold 20px sans-serif";ctx.fillText(f.label,x+12,y+27);let fw=dims[f.w]*scale,fh=dims[f.h]*scale,ix=x+(cw-fw)/2,iy=y+35+(ch-35-fh)/2;ctx.strokeStyle="#e3e7e4";ctx.strokeRect(ix,iy,fw,fh);let im=await imageLoad(p.shots[f.key]);if(im)drawContain(ctx,im,ix,iy,fw,fh);else drawMissing(ctx,ix,iy,fw,fh)}}
+}
+function drawMissing(ctx,x,y,w,h){ctx.save();ctx.fillStyle="#9aa49e";ctx.font="16px sans-serif";ctx.textAlign="center";ctx.fillText("尚未拍攝",x+w/2,y+h/2);ctx.restore()}
+function drawContain(ctx,img,x,y,w,h){let s=Math.min(w/img.width,h/img.height),dw=img.width*s,dh=img.height*s;ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh)}
+$("exportPng").onclick=async()=>{await renderSheet();let out=document.createElement("canvas");out.width=3508;out.height=2480;out.getContext("2d").drawImage($("sheet"),0,0,out.width,out.height);let a=document.createElement("a");a.download=(collect().sku||"product")+"-six-view.png";a.href=out.toDataURL("image/png");a.click()};
+$("exportPdf").onclick=async()=>{await renderSheet();let data=$("sheet").toDataURL("image/png"),win=window.open("","_blank");if(!win){alert("請允許彈出視窗後再試。");return}win.document.write(`<html><head><title>商品六面圖</title><style>@page{size:A4 landscape;margin:0}html,body{margin:0;width:297mm;height:210mm}img{width:297mm;height:210mm;object-fit:fill}</style></head><body><img src="${data}"></body></html>`);win.document.close();setTimeout(()=>win.print(),500)};
+$("exportBackup").onclick=()=>{if(!db){alert("資料庫尚未準備好");return}let r=db.transaction("projects").objectStore("projects").getAll();r.onsuccess=()=>{let blob=new Blob([JSON.stringify({app:"product-six-view",version:2,exported:new Date().toISOString(),projects:r.result},null,2)],{type:"application/json"});downloadBlob(blob,"商品六面圖備份-"+new Date().toISOString().slice(0,10)+".json")}};
+$("importBackup").onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let data=JSON.parse(r.result);if(!Array.isArray(data.projects))throw new Error();let tx=db.transaction("projects","readwrite");data.projects.forEach(p=>{if(p.id)tx.objectStore("projects").put(p)});tx.oncomplete=()=>{renderSaved();alert("備份匯入完成。");e.target.value=""}}catch(err){alert("備份檔格式不正確。")}};r.readAsText(f)};
+function downloadBlob(blob,name){let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+renderSteps();renderContents();modeChanged();
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+</script>
+</body></html>
